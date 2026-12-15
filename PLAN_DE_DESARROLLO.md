@@ -1,3 +1,295 @@
+## Sincronización GitHub y continuidad para otra IA · 15 diciembre 2026
+
+- [x] Comparado repositorio público con fuente local vigente. Raíz del repositorio es la aplicación actual; carpetas históricas se conservan.
+- [x] Añadido CONTEXTO_PARA_CONTINUAR.md con arquitectura, rutas, flujos, pagos, límites de validación, versiones y prioridades; README enlaza el contexto y corrige instrucciones de build web.
+- [x] Código React/Capacitor, recursos de marca/inicio, pagos y migraciones sincronizados; excluidos secretos, llaves de firma, binarios AAB/APK e informe operativo privado.
+- [x] 55 pruebas, TypeScript y build web aprobados. Advertencia de bundle >500 kB documentada. No se reconstruyó Android ni se declararon cobros productivos habilitados.
+- [ ] Confirmar commit publicado y lectura del contexto desde GitHub al terminar la sincronización.
+
+## Identidades de Operaciones, cliente y MP · 6 diciembre 2026
+
+- [x] Revisión BD: alonsovl.logos88@gmail.com pertenece a Operaciones y no tiene conexión MP propia; alonsovl.logos@gmail.com es cliente, sin conexión MP; alonso.villalobos.1988@gmail.com tiene la conexión activa sandbox collector 3151906188.
+- [x] Código: OAuth y checkout usan UUID de anfitrión, collector_id y MP_MARKETPLACE_USER_ID; no comparan el correo de Operaciones con el correo de Mercado Pago. No cambiar permisos/correos para intentar resolver este rechazo.
+- [x] El pagador efectivo se identifica por la sesión en checkout MP, no por el Google login de Oficia. No se pudo validar payer por API porque no se creó ningún pago. Mantener separadas cuentas ficticias y reales.
+- [x] Titular autorizó envío del informe a soporte MP. Enviado al asistente oficial del centro de soporte, conversación cbe9448c-7df3-455e-ba44-300b470db000. Se respondió a sus dos comprobaciones y se pidió escalamiento humano y diagnóstico de preferencia.
+- [x] Soporte asistido respondió con dos verificaciones ya hechas; se detallaron sus resultados y se confirmó el resumen para escalamiento. El bot afirmó haber creado el ticket, pero su consulta posterior de tickets devolvió CERO registros. No declarar caso técnico creado: envío de mensajes sí verificado; folio/registro NO verificado.
+- [ ] Pendiente folio/registro técnico real y diagnóstico humano. Conversación conservada en centro de soporte. No crear duplicados sin comprobar primero. Pregunta expresa sobre integrador real 76668136 frente a integrador ficticio 3904057563 para ensayo Split; no declarar ese cruce causa confirmada.
+- [x] 12 pruebas OAuth aprobadas. La cuenta de plataforma no puede vincularse como vendedor; ambiente verificado por identidad canónica. Los correos de Operaciones/cliente no son condiciones de reparto.
+
+## Rechazo persistente con preferencia NUEVA · 6 diciembre 2026
+
+- [x] Corregida conclusión anterior: el intento nuevo también falla. Preferencia `3151906188-aa33ef17-8f61-49a3-8733-9bf1eb15f38b`, intención `236c432f-5973-4de1-bc44-0803abef7a75`, creada 10:33:53 UTC después de renovar credenciales. No pedir al titular repetir cookies/login/saldo.
+- [x] Consulta canónica autenticada de solo lectura: GET /users/me 200, collector 3151906188, MLM, tag test_user, estado active y sell.allow=true. Credencial APP_USR, app configurada 3735421658720864.
+- [x] GET preferencia 200: collector y client_id correctos, fee 20 MXN sobre 100, init_point www, account_money como único medio admitido. `marketplace=NONE` no prueba falta de Split: la documentación también usa NONE para Mercado Pago frente a MELI; no modificar ese campo a ciegas.
+- [x] GET /v1/payments/search por external_reference 200, total=0. No existe pago ni status_detail para conciliar; el mensaje de checkout no identifica causa concreta. No marcar pagado ni afirmar integración completa.
+- [x] Panel MP revisado: Checkout Pro / Preferencias, callback Supabase correcto, PKCE sí, read/write/offline_access existentes. Sin cambios de permisos, credenciales ni aplicación.
+- [x] Primera propuesta de diagnóstico rechazada por revisión automática. Alternativa autorizada exige clave administrativa existente, comparación por hash, sandbox=true, consulta fija y solo lectura; no exporta tokens. Consulta completada. Función temporal reemplazada por respuesta 410 y verify_jwt=true al terminar.
+- [x] Preparado informe sin secretos en docs/INCIDENCIA_MERCADO_PAGO_2026-12-06.txt. No enviado a terceros.
+- [ ] Solicitar a soporte técnico MP rastrear esta preferencia y confirmar elegibilidad del flujo OAuth/Split con estos test users y la app. Requiere autorización específica para enviar el informe. El backend no tiene acceso a la traza interna del checkout.
+- [ ] Tras respuesta concreta/corrección, verificar aprobación canónica, desglose neto, webhook, retorno, notificaciones y AAB/PWA. No abrir producción real antes.
+
+## Rechazo del ensayo externo: enlace anterior a la renovación · 6 diciembre 2026
+
+- [x] Revisado intento informado con saldo ficticio confirmado por el titular. No atribuir el rechazo a falta de saldo.
+- [x] Solo existe una intención externa: `7d2029b4-d6ad-49f2-97a4-83c5f7d88999`, creada 09:56:56 UTC. No hay payment_id ni provider_status. No existe pago aprobado registrado en Oficia.
+- [x] Credenciales del mismo vendedor renovadas a las 10:07:40 UTC: la preferencia fue creada ANTES de la corrección de credenciales. Reparar su URL no recrea una preferencia con las credenciales nuevas.
+- [x] Comprobación directa en MP: incluso entrando al init_point canónico de ESA preferencia, MP redirige a Sandbox y ahora a expired. El mensaje genérico no expone un código de rechazo que permita atribuir una causa adicional.
+- [x] Intención vencida; reserva ya cancelada por el flujo existente. No ampliar vencimiento, marcar aprobada ni crear una reserva duplicada por detrás del cliente.
+- [ ] Crear NUEVA solicitud desde el cliente autorizado, no reabrir enlaces anteriores. Usar comprador ficticio de MP. Esto emitirá una preferencia posterior a la renovación; comprobar entonces respuesta canónica, reparto y notificaciones.
+- [ ] Si una preferencia NUEVA vuelve a fallar, investigar habilitación Marketplace/Split y rechazo del proveedor antes de declarar integración resuelta. El éxito OAuth y el saldo no prueban un pago.
+
+## Checkout Pro: ruta moderna y credenciales de test user · 6 diciembre 2026
+
+- [x] Reserva externa creada por cliente del titular: 7d2029b4-d6ad-49f2-97a4-83c5f7d88999, $100 MXN, sandbox=true, vendedor 3151906188, pending sin payment_id. No se acreditó dinero.
+- [x] Reproducido en MP el aviso «No tienes suficiente dinero disponible» en sandbox_init_point. Enlace money-inflows del entorno antiguo da página inexistente. No recomendar recargas reales.
+- [x] Corregida causa de integración propia: Checkout Pro usa init_point incluso con test users. Fuente primaria: repositorio oficial mercadopago/mercadopago-claude-marketplace, LOCK 3; guía PDF oficial Checkout Pro 2023.
+- [x] Backend v14 desplegado: nuevos enlaces init_point; reanudación de enlaces antiguos usa GET canónico de preferencia y valida ID, external_reference, collector, moneda, importe y comisión antes de actualizar solo checkout_url. No crea una segunda intención ni sustituye URLs manualmente.
+- [x] OAuth Pro solicita test_token=false; ambiente comercial de prueba se verifica con /users/me, site_id MLM y tag test_user. APP_USR puede pertenecer a test user. Credenciales TEST heredadas se renuevan al usarse con mismo grant, mismo collector y validación de cuenta; tokens solo cifrados en servidor.
+- [x] 55 pruebas y TypeScript aprobados, incluyendo restauración del endpoint real con preferencia correcta y rechazo por receptor alterado.
+- [ ] Cliente debe abrir la reserva existente → Pagar con Mercado Pago para ejecutar reparación y continuar con comprador ficticio «Oficia · Cliente de prueba». No atribuir saldo insuficiente a falta de fondos sin comprobar sesión.
+- [ ] Control PWA continúa rechazado por permiso guardado, incluso en tab compartida por usuario; se respetó bloqueo. Solo se inspeccionó el checkout externo MP permitido. No usar otros mecanismos para eludir acceso a PWA.
+- [ ] Verificar refresh canónico, nuevo URL, pago externo y reparto al completar siguiente intento. No afirmar aún pago aprobado ni producción real abierta.
+
+## Pago ficticio: vendedor vinculado y ensayo preparado · 6 diciembre 2026
+
+- [x] Usuario confirmó y BD verificó conexión activa 3151906188, Seller Test User, sandbox=true, perfil anfitrión. Tokens cifrados; no se leyeron ni exportaron.
+- [x] Anfitrión sin espacios: creado fixture `oficia-mp-private-100`, $100 MXN/h, sin oferta física. Campo `is_payment_test` y política restrictiva ocultan fixture a público y usuarios no autorizados. Lectura permitida solo dueño y verificadores.
+- [x] Migración `20261206094205_mp_private_test_catalog.sql` aplicada. Cotización/reserva SECURITY DEFINER conservan el mismo filtro, sin bypass por IDs adivinados.
+- [x] MP_SANDBOX=true conservado; MP_SPLIT_ENABLED=true confirmado por hash del booleano. DB enabled=true, sandbox_only=true, único test_client: cuenta cliente del titular alonsovl.logos@gmail.com. No abre pagos reales ni checkout al público.
+- [x] Tarifa SOLO fixture sandbox inicial: account_money, pasarela estimada cero, no tarifa contractual. Propósito: observar reparto real del proveedor en $100 de saldo ficticio. Si neto/comisión difieren, el conciliador debe dejar review; nunca corregir a mano como approved.
+- [x] Comprobaciones SQL: anónimo y cuenta no listada no ven el fixture; verificador sí, mp_quote ready. No se creó reserva ni pago para falsificar el ensayo.
+- [ ] Browser bloqueó abrir https://oficia-delicias.vercel.app/app/ por permiso guardado del usuario. No usar curl/CDP/otro navegador ni rutas indirectas para eludirlo. Titular debe habilitar dominio o efectuar él mismo la reserva en PWA.
+- [ ] Iniciar sesión cliente autorizada, elegir fixture, crear checkout $100, usar comprador ficticio y revisar resultado canónico, fee/neto y notificaciones. No afirmar pago externo ni reparto verificado todavía.
+- [ ] Al terminar ensayo, desactivar DB enabled o limpiar whitelist/ocultar fixture; mantener registros sandbox para auditoría. Real production sigue pendiente de tarifa y validación completa.
+
+## Mercado Pago: preparación productiva y ensayos · 5 diciembre 2026
+
+- [x] Revisada documentación oficial de OAuth, Split 1:1, Checkout Pro Preferences y cuentas de prueba.
+- [x] Creadas tras aceptación expresa de términos: vendedor Oficia 3904057561; comprador Oficia 3904722499; marketplace Oficia 3904057563. México, saldo ficticio $1,000. Contraseñas solo en MP, no en archivos.
+- [x] Configuración visible: aplicación Oficia 3735421658720864, Checkout Pro Preferences, PKCE habilitado, callback exacto de Supabase y permisos existentes read/write/offline_access conservados. El panel la etiqueta integración para tu cuenta: verificar capacidad Split con preferencia real antes de declararla habilitada.
+- [x] Webhook productivo guardado en `/functions/v1/oficia-payments/webhook`; firma exclusivamente `MP_WEBHOOK_SECRET_PRODUCTION` en secretos de Supabase. Firma de prueba se conserva.
+- [x] MP simulador productivo: evento payment.updated ID 123456 entregado correctamente, respuesta 204. Se descartó por no corresponder a pago conocido; NO acredita pago ni Split.
+- [x] Backend v12 activo. Webhook general y por preferencia usan GET canónico, validan recurso/receptor/referencia antes de conciliar. Un evento recibido no confirma una renta por sí solo.
+- [x] Migración `20261206035919_mp_quote_readiness.sql` aplicada. Cotización autenticada, precio del servidor, sin crear reserva, verifica cuenta/tarifa/ambiente/lista de prueba. Checkout conserva validación atómica posterior.
+- [x] Retorno de pagos apunta a `/app/?mp_return=1`; landing conserva retornos MP y no intercepta el seguimiento.
+- [x] 50 pruebas, TypeScript, build; pruebas SQL con ROLLBACK: cotización sin reserva, bloqueo apagado, neto 80%, duplicados, solapamiento, sin confirmación manual, devolución/eventos atrasados. Consultas posteriores: cero pagos/conexiones/espacios de prueba persistidos, enabled=false.
+- [x] PWA desplegada `dpl_WTzHfQbDWafPWpCHjDGci5gG26KB`.
+- [ ] Autorización OAuth del vendedor ficticio desde sesión MP separada de la cuenta personal. Requiere intervención del titular para el consentimiento.
+- [ ] Comprobar cuenta persistida; registrar tarifa de ensayo separada de tarifa contractual real, activar SOLO clientes de prueba, crear preferencia y pagar con comprador ficticio. Verificar neto/comisión/push/retorno y estados rechazado/pendiente/reembolso.
+- [ ] Validar tarifa contractual y capacidad Split de la integración antes de abrir cobros reales. MP_SANDBOX=true y MP_SPLIT_ENABLED=false permanecen; clientes de prueba aún no habilitados. No se declara integración completa ni producción habilitada.
+- [ ] Generar AAB con este frontend cuando finalice el ensayo externo y cotejar revisión con PWA. AAB 30 anterior conserva correcciones server-side pero no el nuevo preflight.
+
+## Cuenta administradora y MP · 5 diciembre 2026
+
+- [x] Confirmado mediante consulta: `alonsovl.logos88@gmail.com` es anfitrión y pertenece a Operaciones. No existe bloqueo OAuth por tener ambos permisos.
+- [x] Últimos intentos ya superan normalización de token; aún fallan antes de persistir (`save_failed` v8). Cero conexiones activas al verificar.
+- [x] Separados errores `marketplace_account` y `account_environment`; fallos SQL registran solo código de error y acción, sin parámetros privados. Callback conserva resultados concretos hacia UI.
+- [x] PWA publicada READY `dpl_4XMUwq1G8cGDbNCZYbVGpokD77KJ`; backend v9. 46 pruebas y build aprobados.
+- [ ] Confirmar si la cuenta MP del anfitrión es la cuenta de la plataforma, y verificar un intento nuevo con diagnóstico específico. No marcar vinculación como resuelta ni habilitar cobros sin cuenta persistida.
+
+## Corrección de formato OAuth · 5 diciembre 2026
+
+- [x] Causa comprobada en logs: MP retorna access_token, refresh_token, user_id y expires_in; omite live_mode. La validación anterior rechazaba una respuesta útil.
+- [x] Normalización server-side usando TEST/APP_USR documentados por MP si live_mode está ausente; rechaza tipo desconocido, contradicciones y credenciales incompletas. No infiere ambiente del cliente ni cambia interruptores de cobro.
+- [x] Retornos MP/Auth omiten intro y pasan a restauración de sesión. Apertura normal conserva video.
+- [x] 44 pruebas y build aprobados, incluyendo OAuth sin live_mode, rechazo de modo contradictorio y retorno sin intro. Backend v8 desplegado.
+- [x] PWA actualizada en Vercel `dpl_9HMpiWTMYkX3cnLbGCE6b7bD8mwX`.
+- [ ] Confirmar siguiente autorización del titular y fila cifrada persistida; los códigos anteriores ya están consumidos y no se reutilizan.
+
+## Vinculación Mercado Pago y caché PWA · 5 diciembre 2026
+
+- [x] Verificado en Supabase: 21 intentos iniciales, cero conexiones activas; fallo real del canje OAuth, no de conectividad del teléfono.
+- [x] Callback público conserva PKCE, estado de un solo uso y guardado cifrado. Devuelve 303 a `/app/?mp_link=...` o esquema Android; nunca JSON técnico. Éxito solo después de persistir.
+- [x] Diagnóstico sin tokens/códigos/datos de usuario: proveedor devuelve respuesta 2xx, pero falta algún campo requerido (`invalid_response`). Pendiente identificar campo con nuevo intento después del diagnóstico v7.
+- [x] `test_token` enviado en formato cadena documentado; renovación conserva ambiente. No se activaron cobros ni producción de MP.
+- [x] UI de cobro recibe estatus y actualiza datos desde RPC autenticada, elimina parámetro de retorno, no confía en querystring para activar cobros.
+- [x] Corregidos errores SW de Response.clone (clonación antes de entregar respuesta) y precarga `.vite/manifest.json` (excluidos archivos ocultos). Errores de almacenamiento no interrumpen contenido en línea.
+- [x] 41 pruebas y compilación web aprobadas. Endpoint real probado: 303 a app, no-store, cuerpo vacío ante callback sin estado.
+- [x] PWA en producción READY `dpl_5FRBW6gvbhEMDFR2AgkmbLNhb1MP`. Backend `oficia-payments` v7 activo.
+- [ ] Validar vinculación real del anfitrión y cuenta persistida tras el siguiente intento. No afirmar éxito todavía. Clientes pagan en checkout: no requieren cuenta receptora vinculada.
+- [ ] Incorporar cambios de frontend al próximo AAB; la corrección del servidor ya aplica a instalaciones existentes (retorno nativo detectado por origen).
+
+## Inicio fluido · 1.5.4 / código 30 · 5 diciembre 2026
+
+- [x] Eliminados los controles Silenciar/Omitir, botones de recuperación y avisos de error de la apertura.
+- [x] Video oculto hasta primer fotograma decodificado; reproducción tras datos disponibles, evitando el marcador de reproducción del navegador antes de iniciar.
+- [x] Android mantiene intento con audio y ajuste WebView explícito. Si el navegador web bloquea autoplay con sonido, reintenta sin audio automáticamente. Fallo real o carga detenida permite entrar a la app sin mostrar procesos internos.
+- [x] Fin de video → transición de 200 ms → aplicación. Sin temporizador que corte una reproducción activa; watchdog solo para falta de avance. Segundo plano y desmontaje cubiertos.
+- [x] Fondo de acceso aplazado hasta finalizar el intro para no competir por carga/decodificador.
+- [x] 31 pruebas, TypeScript y bundleRelease. Revisión visual Chrome escritorio y 390×844: reproducción automática, cero botones, un solo video durante intro y acceso a la app al finalizar. Android físico pendiente.
+- [x] PWA publicada READY `dpl_7i9dTZf1Vrrv1jxCrFZJDA2XD2hP`; frontend `1034e21e196a`, coincidente con AAB firmado `release/oficia-1.5.4-30.aab`.
+- [x] Prueba interna 1.5.4/30 publicada y confirmada «Disponible para verificadores internos», lanzamiento 24. Producción 1.5.3/29 enviada anteriormente no se retiró ni modificó.
+- [ ] Validar inicio en Android físico y decidir promoción del código 30 a producción; la corrección no está incorporada al código 29 previamente enviado.
+
+## Publicación final solicitada · 5 diciembre 2026 · 1.5.3/29
+
+- [x] Nombre solicitado «Oficia: Tu espacio» incorporado a Android y ficha es-419.
+- [x] Descripción ampliada guardada en Console: oficinas, reuniones, espacios equipados, salones de belleza, consultorios, coworking, calendario y reseñas. MP descrito como integración en preparación, no disponible: base real `enabled=false`, sandbox_only, cero conexiones y pagos.
+- [x] 25 pruebas, TypeScript, bundleRelease y firma correctos. AAB `release/oficia-1.5.3-29.aab`.
+- [x] Carga del AAB 29 iniciada en borrador de producción existente; paquete 27 retirado del borrador (conservado en biblioteca).
+- [x] AAB 29 procesado por Google Play y guardado como único paquete del borrador de producción. Enviados 5 cambios: lanzamiento completo de 1.5.3/29, nombre, descripción breve, descripción completa y capturas ya preparadas en el borrador de ficha.
+- [x] Console confirmó «Cambios en la etapa de revisión», con verificaciones rápidas en curso y envío condicionado a completarlas. Publicación administrada desactivada; salida automática al aprobar Google. No se afirma publicación aprobada ni disponible.
+- [ ] Esperar resultado de verificaciones/revisión externa de Google. No se intentó sustituir la decisión del revisor ni se habilitaron pagos reales.
+
+## Corrección definitiva del índice público
+
+- [x] Se comprobó con el inventario de archivos de Vercel que el despliegue anterior aún tenía el HTML de la app como `src/index.html`. El contenido de landing seguía en `src/landing.html`.
+- [x] Nuevo empaquetado `scripts/package-web.mjs`: `web-dist/index.html` es físicamente la landing; `web-dist/app/index.html` y `web-dist/admin/index.html` conservan la app. No depende de reescribir `/`.
+- [x] `dist/index.html` permanece como entrada nativa de Android. `npm run build` publica `web-dist`; la sincronización Android usa `dist`.
+- [x] 25 pruebas, TypeScript y build correctos; se verificaron contenido del índice, entrada app/admin y existencia de recursos locales.
+- [x] Nuevo despliegue Vercel `dpl_7vfP98MpJSPs9ooCkzDcb4NFYJMu`. Inventario de publicación cotejado con los hashes de los tres índices.
+- [ ] La revisión visual pública continúa limitada por la denegación guardada del navegador. No se comprobó HTTP del dominio por otra vía para eludirla.
+
+## Landing canónica en raíz
+
+- [x] `/` muestra la landing, con canonical, Open Graph, identidad y enlaces de regreso apuntando a la raíz.
+- [x] `/informacion`, `/informacion/` y `/informacion/index.html` redirigen permanentemente a `/`; el destino interno de la landing es `/landing.html`, sin ciclos de redirección.
+- [x] Acceso a la app conservado en `/app/`; inicio nativo intacto. 25 pruebas y build correctos.
+- [x] Producción Vercel `dpl_ApDaQ3pCB33rjCXscL2zXBZBeq8V`. La inspección visual remota continúa pendiente del permiso guardado para el dominio.
+
+## Landing principal y AAB 1.5.2 · código 28
+
+- [x] Vercel producción READY `dpl_Dn6X5nbstRZGYXYBNPEyoqJe3wdr`; raíz `/` muestra landing mediante rewrite. Aplicación web `/app/`, administración `/admin/`. Android conserva `index.html` de la app.
+- [x] Botones públicos y remodelación apuntan a `/app/`; PWA instalada mantiene identidad `/` y abre `/app/`.
+- [x] Retornos antiguos de OAuth, recuperación y notificaciones conservan parámetros/fragmento al llegar a `/app/`. Google Auth nativo permanece intacto.
+- [x] Service worker separa caché de navegación por ruta para evitar que una página legal o landing sustituya la app offline. Notificaciones abren `/app/`.
+- [x] 25 pruebas y TypeScript; Gradle correcto; AAB firmado 1.5.2/28 con frontend `e38eb918d882`, idéntico al publicado en PWA.
+- [ ] Probar cuentas cliente/dueño/Operaciones en Android físico e intercambio OAuth real. MP sigue desactivado.
+- [ ] Cargar AAB a Google Play y verificar en prueba antes de producción. No se publicó este AAB en Play en esta entrega.
+- [ ] La revisión visual remota sigue limitada por el permiso guardado del navegador; no se eludió. Se verificaron configuración de rutas, compatibilidad de retornos y estado READY con el conector.
+
+AAB: `release/oficia-1.5.2-28.aab`. Integridad y metadatos: `release/oficia-1.5.2-28.json`.
+
+## PWA y landing publicadas · 4 diciembre 2026
+
+- [x] Producción Vercel READY `dpl_Bpd43RM5b3jFkj9X4jcwWwcd8AWV`, alias `oficia-delicias.vercel.app`, proyecto `prj_86F1APavWEzlWg3jgranOuYRInr2`, equipo `team_ULlMbV26H1cuMNYxLyeDffYI`.
+- [x] PWA con video Full HD, paneles financieros y visor de reseñas. Cobros MP continúan desactivados.
+- [x] Landing `/informacion/` renovada con logo original, presentación con sonido bajo acción del usuario, perfiles interactivos, preguntas frecuentes, remodelación y contacto.
+- [x] Privacidad y condiciones públicas actualizadas: Alonso Villalobos Lara, nombre comercial TheDevLogos; domicilio y teléfono proporcionados por el titular. Se conservan soporte y solicitudes de eliminación.
+- [x] 23 pruebas, TypeScript y build; revisión local escritorio/móvil sin desbordamiento ni imágenes rotas; tabs, video de 5.2 s y menú móvil comprobados. Enlaces y recursos locales comprobados.
+- [ ] Revisión visual de producción: el permiso guardado del navegador denegó `https://oficia-delicias.vercel.app`; no se intentó eludirlo ni comprobar la URL por otra vía. READY/alias sí se confirmaron con el conector Vercel.
+- [ ] El canal interno continúa 1.5.0/26; 1.5.1/27 se conserva preparado, sin publicación en Play por esta entrega. Se sincroniza con la revisión web `19cc3021d2b8`.
+
+Publicación realizada con archivos compilados del checkout actual, sin secretos ni páginas locales de QA. No se hizo push a GitHub; evitar despliegues desde la rama remota antigua sin sincronizar primero el código.
+
+## Video y panel financiero · 1.5.1 / código 27 · 4 diciembre 2026
+
+- [x] Video de apertura original Full HD con audio, completo, autoajuste sin recortes, silenciar/omitir y recuperación ante bloqueo de autoplay web.
+- [x] Dueños: vinculación MP existente revisada; estadísticas Hoy/Semana/Mes, espacio, ambiente y estado, gráfica diaria, total/neto/comisión e ingresos por espacio.
+- [x] Administración: sección Finanzas con reparto, pasarela, seguimiento, filtros y CSV en web; historial manual separado.
+- [x] Opiniones: promedio, distribución de estrellas, filtros, visualización y moderación.
+- [x] Consultas paginadas, separación real/pruebas, protección ante respuestas fuera de orden y permisos existentes conservados.
+- [x] 23 pruebas, TypeScript, build, revisión visual móvil/escritorio y AAB firmado. Video intacto y mismo frontend dist/Android.
+- [ ] Publicar 1.5.1 en PWA y canal interno cuando se solicite. La versión interna publicada continúa en 1.5.0/26.
+- [ ] Vincular vendedor de prueba y validar OAuth, Checkout Pro y reparto. MP continúa desactivado; no existen conexiones ni pagos reales.
+
+Detalle: `docs/VIDEO_Y_PANEL_FINANCIERO_1.5.1.md`.
+
+## AAB 1.5.0 · código 26 · 4 diciembre 2026
+
+- [x] 20 pruebas y TypeScript correctos; configuración de Supabase, Google Auth y Firebase validada.
+- [x] Build web y sincronización Capacitor; misma revisión web/Android `f195ec337c6e`.
+- [x] Gradle `bundleRelease` correcto; firma de carga coincide con versiones anteriores; ZIP íntegro y archivos privados de firma excluidos.
+- [x] AAB `release/oficia-1.5.0-26.aab`, 12.68 MB, cargado en Google Play prueba interna, lanzamiento 23.
+- [x] Publicación interna confirmada en Console: «Disponible para verificadores internos», 26 (1.5.0), lanzamiento 23. Sin pérdida de dispositivos compatibles. Dos avisos no bloqueantes: mapping de ofuscación (R8 desactivado) y símbolos nativos de dependencias. Cobros electrónicos desactivados; OAuth de vendedor y pago sandbox aún pendientes.
+- [ ] Verificar acceso Google, push, vinculación MP y retorno en dispositivo físico. Esta compilación no publica la PWA.
+
+## Secretos de pruebas · 4 diciembre 2026 · acceso recuperado
+
+La cuenta correcta de Supabase ya está abierta. Guardados mediante la interfaz oficial y sin imprimir valores: `MP_WEBHOOK_SECRET`, `MP_TOKEN_ENCRYPTION_KEY`, `MP_CLIENT_ID`, `MP_MARKETPLACE_USER_ID`, `MP_SANDBOX=true`, `MP_SPLIT_ENABLED=false` y `OFICIA_ORIGIN`. La clave de cifrado se generó con 32 bytes criptográficamente aleatorios y no debe regenerarse al retomar.
+
+Actualización: acceso a Mercado Pago recuperado y credenciales de producción activadas tras autorización expresa de términos y CAPTCHA. Supabase muestra `MP_CLIENT_SECRET` registrado. Su validez funcional queda pendiente de un intercambio OAuth de prueba. `MP_SANDBOX=true` y `MP_SPLIT_ENABLED=false` se conservan. No se vincularon vendedores ni se realizó ningún pago.
+
+## Configuración Split · 4 diciembre 2026 · backend desplegado, autorización pendiente
+
+- [x] Migración `mercado_pago_checkout_split_sandbox` aplicada al proyecto Oficia.
+- [x] Edge Function `oficia-payments` versión 1 ACTIVE; verificación JWT interna para acciones privadas y HMAC para webhook público.
+- [x] RLS y bloqueo de lectura de credenciales para anon/authenticated comprobados. Cero conexiones y cero pagos creados. Endpoint desplegado comprobado por HTTPS: callback sin autorización 200 informativo, webhook sin firma 401 y pago sin sesión 401.
+- [x] Interruptores: `enabled=false`, `sandbox_only=true`, lista de clientes de prueba vacía. La prueba no cambia las reservas de usuarios actuales.
+- [x] Aplicación Mercado Pago Oficia 3735421658720864: Checkout Pro Preferences, callback Supabase y PKCE guardados con autorización expresa.
+- [x] Webhook del ambiente de prueba, evento Pagos (legacy), guardado y firma generada en Mercado Pago.
+- [x] Firma y Client Secret registrados en secretos de Supabase mediante la cuenta correcta; falta comprobar intercambio OAuth para validar credencial funcionalmente.
+- [x] Activar credenciales OAuth de Oficia con autorización expresa, conservando desactivados los cobros de la aplicación.
+- [ ] Autorizar cuentas de vendedor/comprador de prueba, verificar tarifa del medio, habilitar solo los identificadores de prueba y ejecutar Checkout Pro.
+- [ ] Confirmar webhook firmado, reserva, neto 80%, notificaciones y reembolso de prueba. Aún no se afirma éxito de pago ni de Split real.
+
+## Pagos electrónicos · 4 diciembre 2026 · preparado, sin activar
+
+Decisión vigente: reemplazar nuevos pagos manuales por Checkout Pro Split 1:1. Dueño 80%; Oficia 20% incluyendo pasarela y sus impuestos. Los tickets históricos conservan sus importes. El usuario confirmó que todavía no existen Split habilitado ni tarifa verificada: no activar ni publicar cobros como terminados.
+
+- [x] Inspeccionar esquema real y flujo de reservas; leer implementación Split actual de Delicrunch.
+- [x] Preparar OAuth de dueños con PKCE, cifrado, renovación y separación de ambientes; cliente usa sesión/tarjeta directamente en Checkout Pro.
+- [x] Preparar cotización, preferencia idempotente, referencia única, hold, firma de webhook y confirmación por pago canónico.
+- [x] Bloquear reservas sin pago acreditado, movimientos manuales en reservas electrónicas, duplicados y netos incorrectos.
+- [x] Seguimiento cliente/Operaciones, notificaciones mediante outbox existente y retorno Android/PWA.
+- [x] Perfil de dueño con cuenta de cobro y estadísticas por día, semana, mes y espacio; calendario existente conservado.
+- [x] Preparar condiciones/privacidad y configuración privada sin secretos reales.
+- [x] 20 pruebas automatizadas, TypeScript, build web y Deno; SQL transaccional y 5 comprobaciones HTTP locales. Cero datos de prueba persistidos; dependencias de ejecución sin avisos en npm audit. Quedan 4 avisos transitivos en herramientas de desarrollo.
+- [x] Console revisada el 4 de diciembre: Beta 2 activa con 1.4.2; prueba interna 25 (1.4.2); Alpha 20 (1.3.7). No se observaron versiones posteriores en el resumen de canales. La base 1.4.2/25 corresponde a la prueba más reciente.
+- [ ] Configurar aplicación MP, callback, PKCE, firma y secretos exclusivos de Oficia.
+- [ ] Vincular vendedor de prueba y registrar tarifa contractual comprobada por medio.
+- [ ] Aplicar migración y desplegar función con cobros desactivados; activar primero solo pruebas.
+- [ ] Probar con Mercado Pago: pago, webhook, neto, reembolso, expiración y renovación; probar push y retorno en Android físico.
+- [ ] Confirmar políticas de cancelación, fiscalidad, Data Safety y lanzamiento; compilar mismo frontend para PWA/AAB y publicar prueba.
+
+Detalle para retomar: `docs/MERCADO_PAGO_SPLIT.md`. Carpeta de trabajo `oficia-current`; base histórica `oficia-1.4.2/source` preservada. No hay nueva versión de Play ni despliegue de pagos activo por esta tarea.
+
+## PWA publicada · 21 noviembre 2026
+
+Producción Vercel READY: dpl_4cu2QJrm5tZNqGBPmDCFRzAwKBfg, alias https://oficia-delicias.vercel.app. Landing /informacion/#remodelacion con descripción, imagen y opciones mobiliario/descuentos/crédito. Botones abren /?remodelacion=1 y el formulario existente sin registro, incluso con sesión restaurada. HTTP 200 confirmado por conector Vercel en landing, app y /admin/; app y admin contienen bundle DG8QQ5N5. Formulario y bandeja usan backend existente con validación/RLS ya verificados. Revisión visual física pendiente.
+
+Se desplegó dist compilado mediante conector Vercel autorizado. GitHub push rechazado por sesión local TheDevLogos sin escritura en adminyavoi-creator/Oficia-Delicias. Commit local 8bbb20b conserva los cambios, pero main remoto no está sincronizado: resolver antes de un futuro despliegue desde Git para evitar regresar al código anterior. AAB 1.4.2 sigue siendo el último generado; este despliegue no modifica Google Play.
+
+AAB 1.4.2/25 compilado. SHA-256 187d996806e5dd40822e8b02c478456a8acc7c3dca3281c6f035232eafc24456. Prueba transaccional de recepción/deduplicación revertida, sin conservar datos de prueba. Publicación Play/PWA y revisión física pendientes.
+
+## Remodelación · 1.4.2/25 · 21 noviembre
+
+Invitación bajo los accesos iniciales y modal con mobiliario, condiciones sujetas a disponibilidad, formulario y consentimiento. renovation_leads protegido por RLS; envío por RPC validado, sin lectura ni inserción directa anónima. Deduplicación por teléfono durante 24 horas. Operaciones tiene bandeja Remodelaciones y estados. Aviso de privacidad ampliado. TypeScript/build y 14 pruebas pasan. AAB en preparación; flujo visual y envío desde dispositivo pendientes. No se publicaron acuerdos ni se garantiza aprobación de crédito.
+
+AAB 1.4.1/24 compilado y firmado; diez WebP incluidos. SHA-256 c3793fabb18f61e1ea01da62da1a1021fdf05c7da9b98c34b9e4ad57594e058d. Pendiente publicación y prueba física.
+
+## Catálogo realista y Explorar · 1.4.1/código 24 · 21 noviembre 2026
+
+- Diez fotografías ilustrativas generadas con image_gen, revisadas en hoja de contacto y exportadas a WebP 1200×800. Archivos locales public/spaces; prompts en assets/GENERACION_IMAGENES_OFICIA.json. Muestras conservan identificación, sin inventar oferta ni reseñas.
+- Mapa: dos punteros permiten zoom mediante distancia y punto de anclaje; arrastre conserva posición, cancelación limpia gestos. Pin elegido cambia a ciruela, muestra tarjeta y botón para abrir ficha. Pendiente aceptación del gesto en WebView físico.
+- Filtros: rangos de precio por hora, categoría, capacidad, servicios y orden; panel desplazable para pantallas pequeñas. Contador y limpieza incorporan precio/categoría.
+- Recomendados: prioridad de espacios reales con reseñas, promedio descendente y cantidad de opiniones como desempate. Opiniones verificadas visibles desde Acerca de al abrir ficha, además de pestaña Opiniones; no se agregan comentarios ficticios.
+- TypeScript, build, 14 pruebas existentes y sincronización Android pasan. Estas pruebas no sustituyen el gesto físico ni la recepción push. AAB en compilación; no se publicó PWA ni Google Play.
+
+AAB 1.4.0/23 compilado y firmado. Diez imágenes locales verificadas dentro del paquete. SHA-256: 36cb3d6adf823cfdaba4bb95781fa80e822c0f01246bda0ae5843affdb1e5e3f
+
+## Correcciones visuales y seguimiento · 21 noviembre 2026 · 1.4.0 / 23
+
+- Video revisado: desbordamiento del contenedor tras la animación. Se fija altura del viewport, contenedor flex acotado y menú sin encogimiento, conservando scroll interno.
+- Cinco espacios adicionales de muestra: estudio creativo, consultorio de terapia, taller de capacitación, oficina para equipos y coworking regional. Ilustraciones locales específicas para diez modalidades; no se presentan como fotografías reales. Coordenadas aproximadas para las muestras y encuadre regional automático del mapa.
+- Reserva autorizada: acceso a ficha/opiniones y chat con dueño. Se corrige lectura tabular de contacto del cliente. Nueva RPC booking_host_contact entrega solo nombre/foto al cliente titular de reserva confirmada; migración aplicada. Consulta de permisos confirma anon sin EXECUTE y cero resultados para reserva ajena/inexistente.
+- Supabase confirma Realtime en bookings y booking_messages. Función existente de mensajes encola aviso al cliente o dueño tras confirmación; solicitudes pendientes conservan conversación con Operaciones. Recepción física con app cerrada pendiente, no se enviaron avisos de prueba a usuarios reales.
+- TypeScript, build PWA, 14 pruebas y sync Android pasan. Prueba visual en WebView y flujo con dos cuentas reales pendientes. AAB en compilación; publicación Play/PWA pendiente.
+
+## Verificación 1.3.9 · 19 noviembre
+
+AAB 22/1.3.9 compilado. TypeScript, 14 pruebas y sync Android pasan. Ícono PNG y animación SVG comprobados byte por byte en el paquete. SHA-256 8ae3050facd22be67cc1866b14bc68b329772ad8ff16f1bd1645631ccb8ed58d. No se cargó a Google Play; prueba física pendiente.
+
+## Ajuste de ícono · 1.3.9 / código 22 · 19 noviembre
+
+Se usa el PNG adjunto original de 4096 px para íconos legacy, PWA y maestro. Vector adaptable aumentado y centrado, radios circulares exactos; conservada animación local de 3.6 segundos y mejoras 1.3.7–1.3.8. Pendiente compilación y verificación de AAB; no implica publicación en Play.
+
+## Resultado 1.3.8 · 19 noviembre
+
+AAB código 21 compilado y firmado. TypeScript, build y 14 pruebas pasan. SVG de arranque verificado dentro del AAB. SHA-256 8df64de96e50d31166a50291fd16bb2eaae13fd2abdc790391767141a0ed1a45. No hay Android conectado; prueba física pendiente. Carga a prueba interna pendiente del permiso guardado que bloquea play.google.com. No se publicó ni se desplegó PWA.
+
+## Inicio aprobado · 19 noviembre 2026
+
+Preparación 1.3.8/código 21: animación local de 3.6 segundos con nombre y eslogan, superpuesta al arranque sin cambiar autenticación; movimiento reducido respeta preferencia del dispositivo. Ícono vectorial adaptable y fondo nativo marfil. Pendiente compilar y subir a prueba interna.
+
+## Verificación 1.3.7 · 18 noviembre
+
+Build PWA, TypeScript y 14 pruebas pasan. Configuración de producción recuperada de Vercel y validada. Capacitor verifica el mismo bundle. AAB 20/1.3.7 firmado compilado; SHA-256 d37330dc7230d5688a0cb7cb318d72d3ca8cc82956f3013fe82cd72ff133a625. Calendario 42 días, cinco nuevas tipologías de muestra, cobertura regional, instrucciones de transferencia y bandeja interna de avisos del titular (Realtime + actualización periódica). No se inventaron reseñas. Pendiente: aceptación visual, prueba en dispositivo, verificación servidor de notificaciones, publicación cerrada y ficha Google Play.
+
+# Actualización 1.3.7 / código 20 · 18 noviembre 2026
+
+En preparación desde main, basado en 1.3.6/19. Cinco tipologías nuevas de muestra, cobertura Delicias/Meoqui/Rosales, calendario de 42 días antes de solicitar. Se conservan reseñas verificadas y pagos externos. Pendientes: comprobación de disponibilidad/notificaciones, configuración release, compilación y carga a prueba cerrada; no se afirma publicación.
+
 # Plan de desarrollo · Oficia
 
 ## Correcciones verificadas · 19 oct 2026

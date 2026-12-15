@@ -1,0 +1,10 @@
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+const app = new URL('../dist/', import.meta.url);
+const web = new URL('../web-dist/', import.meta.url);
+await rm(web, { recursive: true, force: true });
+await mkdir(web, { recursive: true });
+await cp(app, web, { recursive: true });
+await writeFile(new URL('index.html', web), await readFile(new URL('landing.html', app)));
+await mkdir(new URL('admin/', web), { recursive: true });
+await writeFile(new URL('admin/index.html', web), await readFile(new URL('app/index.html', web)));
+console.log('Paquete web: index.html = landing; app/index.html = aplicación. Dist nativo intacto.');

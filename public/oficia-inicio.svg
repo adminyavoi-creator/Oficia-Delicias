@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><style>
+@keyframes draw{from{stroke-dashoffset:800}to{stroke-dashoffset:0}}
+@keyframes drawRooms{from{stroke-dashoffset:400}to{stroke-dashoffset:0}}
+@keyframes reveal{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+#mark rect[stroke]{stroke-dasharray:800;animation:draw 1.2s cubic-bezier(.2,.7,.2,1) both}
+#mark path{stroke-dasharray:400;animation:drawRooms 1.4s .25s cubic-bezier(.2,.7,.2,1) both}
+#mark circle{animation:reveal .5s .8s both}
+#word text:first-child{animation:reveal .8s 1.2s both}
+#word text:last-child{animation:reveal .8s 2s both}
+@media(prefers-reduced-motion:reduce){#mark rect[stroke],#mark path,#mark circle,#word text{animation:none}}
+</style><rect width="1080" height="1920" fill="#FFF9F8"/><circle cx="540" cy="850" r="470" fill="none" stroke="#F0E3E5" stroke-width="2"/><circle cx="540" cy="850" r="382" fill="none" stroke="#F0E3E5" stroke-width="2"/><g id="mark" transform="translate(270 540) scale(2.7)"><rect x="0" y="0" width="200" height="200" rx="43" fill="#D35E69"/>
+<rect x="18" y="18" width="164" height="164" rx="34" fill="none" stroke="white" stroke-width="11"/>
+<path d="M94 24v92M24 106h49M94 143h82" fill="none" stroke="white" stroke-width="11" stroke-linecap="round"/>
+<circle cx="139" cy="66" r="15" fill="#FFE7E9"/></g><g id="word"><text x="540" y="1235" text-anchor="middle" font-family="Inter,Arial,Helvetica,sans-serif" font-size="156" font-weight="800" letter-spacing="-6" fill="#512D37">Oficia</text><text x="540" y="1310" text-anchor="middle" font-family="Inter,Arial,Helvetica,sans-serif" font-size="25" font-weight="700" letter-spacing="5" fill="#B54753">TU ESPACIO, A TU HORA.</text></g></svg>

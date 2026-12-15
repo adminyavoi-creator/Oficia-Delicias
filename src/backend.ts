@@ -49,7 +49,7 @@ export type BookingRow = {
 
 export function mapBooking(row: BookingRow): Booking {
   const shortId = row.id.replaceAll('-', '').slice(0, 6).toUpperCase();
-  const status: Booking['status'] = row.status === 'confirmada' ? 'Confirmada' : row.status === 'rechazada' ? 'Rechazada' : row.status === 'aceptada_anfitrion' ? 'Aceptada por el anfitrión' : 'Solicitud enviada';
+  const status: Booking['status'] = row.status === 'cancelada' ? 'Cancelada' : row.status === 'confirmada' ? 'Confirmada' : row.status === 'rechazada' ? 'Rechazada' : row.status === 'aceptada_anfitrion' ? 'Aceptada por el anfitrión' : 'Solicitud enviada';
   return {
     id: `OF-${shortId}`, remoteId: row.id, clientId: row.client_id, spaceId: row.space_id, date: row.local_date,
     time: row.local_time.slice(0, 5), unit: row.unit, quantity: row.quantity,

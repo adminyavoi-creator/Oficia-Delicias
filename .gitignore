@@ -14,3 +14,17 @@ android/app/release/
 *.p12
 key.properties
 android/upload-key.properties
+# Local visual inspection only; never ship this developer page.
+__payments-review.html
+__payments-review.tsx
+
+web-dist/
+
+# Paquetes, credenciales privadas e informes operativos locales
+*.aab
+*.apk
+*firebase-adminsdk*.json
+*service-account*.json
+docs/INCIDENCIA_MERCADO_PAGO_*.txt
+
+/node_modules

@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { RenovationModal } from './RenovationModal';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { AuthVideoBackground } from './AuthVideoBackground';
 import { Icon } from './Icon';
@@ -15,7 +16,8 @@ export function RoleChoice({ onChoose, onSignIn, onContinue, signedIn, accountLa
   accountEmail?: string;
   accountType?: AccountType | null;
 }) {
-  return <View style={styles.root}>
+  const [renovationVisible,setRenovationVisible]=useState(false);
+  return <View style={styles.root}><RenovationModal visible={renovationVisible} onClose={()=>setRenovationVisible(false)} />
     <AuthVideoBackground />
     <View pointerEvents="none" style={styles.shade} />
     <ScrollView contentContainerStyle={styles.content}>
@@ -33,6 +35,7 @@ export function RoleChoice({ onChoose, onSignIn, onContinue, signedIn, accountLa
           <View style={styles.cardCopy}><Text style={styles.cardTitle}>Rento espacio</Text><Text style={styles.cardSub}>Publica tu lugar y sigue solicitudes e ingresos.</Text></View>
           <Icon name="arrow" size={20} color={palette.action} />
         </Pressable> : null}
+        <Pressable accessibilityRole="button" onPress={()=>setRenovationVisible(true)} style={{padding:16,backgroundColor:"#FFFFFF20",borderRadius:18}}><Text style={{color:palette.white,textAlign:"center",lineHeight:21}}>¿Tienes un espacio y quisieras remodelarlo?</Text><Text style={{color:palette.blush,fontWeight:"900",textAlign:"center",marginTop:6}}>¡Oficia te ayuda! →</Text></Pressable>
         {!(signedIn && accountType) ? <Text style={styles.fixed}>El tipo de perfil se fija al registrar tu cuenta.</Text> : null}
         {signedIn ? <Pressable accessibilityRole="button" onPress={onContinue} style={styles.continue}><Text style={styles.continueText}>Continuar</Text><Icon name="arrow" size={18} color={palette.white} /></Pressable> : <Pressable accessibilityRole="button" onPress={onSignIn} style={styles.signIn}><Text style={styles.signInText}>Ya tengo cuenta · Iniciar sesión</Text></Pressable>}
       </View>

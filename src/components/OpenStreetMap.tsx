@@ -27,6 +27,11 @@ function unproject({ x, y }: Point, zoom: number): Center {
 export function OpenStreetMap({ spaces, onSelect }: { spaces: Space[]; onSelect: (space: Space) => void }) {
   const mapRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{ x: number; y: number; center: Point; moved: boolean } | null>(null);
+  const pointers = useRef(new Map<number, Point>());
+  const pinch = useRef<{ distance: number; zoom: number; anchor: Point } | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedSpace = locationsForSelection();
+  function locationsForSelection() { return spaces.find(space => space.id === selectedId); }
   const suppressMarkerClick = useRef(false);
   const [center, setCenter] = useState(INITIAL_CENTER);
   const [zoom, setZoom] = useState(INITIAL_ZOOM);
@@ -43,6 +48,16 @@ export function OpenStreetMap({ spaces, onSelect }: { spaces: Space[]; onSelect:
     window.addEventListener('resize', updateSize);
     return () => { observer?.disconnect(); window.removeEventListener('resize', updateSize); };
   }, []);
+
+  const locationKey = locations.map(space => `${space.id}:${space.latitude}:${space.longitude}`).join('|');
+  useEffect(() => {
+    if (!locations.length || !size.width || !size.height) return;
+    const points = locations.map(space => project({ latitude: space.latitude!, longitude: space.longitude! }, 0));
+    const xs = points.map(p => p.x), ys = points.map(p => p.y);
+    const west = Math.min(...xs), east = Math.max(...xs), north = Math.min(...ys), south = Math.max(...ys);
+    setCenter(unproject({ x: (west + east) / 2, y: (north + south) / 2 }, 0));
+    setZoom(Math.max(8, Math.min(15, Math.floor(Math.log2(Math.min(Math.max(size.width - 140, 100) / Math.max(east - west, .001), Math.max(size.height - 140, 100) / Math.max(south - north, .001)))))));
+  }, [locationKey, size.width, size.height]);
 
   const centerWorld = project(center, zoom);
   const origin = { x: centerWorld.x - size.width / 2, y: centerWorld.y - size.height / 2 };
@@ -69,6 +84,19 @@ export function OpenStreetMap({ spaces, onSelect }: { spaces: Space[]; onSelect:
   }, [origin.x, origin.y, size.width, size.height, zoom]);
 
   const moveCenter = (event: PointerEvent<HTMLDivElement>) => {
+    if (!pointers.current.has(event.pointerId)) return;
+    pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.current.size >= 2 && pinch.current && mapRef.current) {
+      const [a,b] = [...pointers.current.values()];
+      const rect = mapRef.current.getBoundingClientRect();
+      const nextZoom = Math.max(8, Math.min(18, Math.round(pinch.current.zoom + Math.log2(Math.hypot(a.x-b.x,a.y-b.y) / pinch.current.distance))));
+      const scale = 2 ** (nextZoom - pinch.current.zoom);
+      const mid = { x: (a.x+b.x)/2-rect.left, y: (a.y+b.y)/2-rect.top };
+      setZoom(nextZoom);
+      setCenter(unproject({x:pinch.current.anchor.x*scale-mid.x+size.width/2,y:pinch.current.anchor.y*scale-mid.y+size.height/2},nextZoom));
+      suppressMarkerClick.current = true;
+      return;
+    }
     const drag = dragRef.current;
     if (!drag) return;
     const dx = event.clientX - drag.x;
@@ -95,12 +123,14 @@ export function OpenStreetMap({ spaces, onSelect }: { spaces: Space[]; onSelect:
     aria-label="Mapa de espacios de Oficia"
     onPointerDown={event => {
       if ((event.target as HTMLElement).closest('button, a')) return;
+      pointers.current.set(event.pointerId,{x:event.clientX,y:event.clientY});
+      if (pointers.current.size===2) { const [a,b]=[...pointers.current.values()];const rect=event.currentTarget.getBoundingClientRect();pinch.current={distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),zoom,anchor:{x:origin.x+(a.x+b.x)/2-rect.left,y:origin.y+(a.y+b.y)/2-rect.top}};dragRef.current=null;event.currentTarget.setPointerCapture(event.pointerId);return; }
       dragRef.current = { x: event.clientX, y: event.clientY, center: centerWorld, moved: false };
       event.currentTarget.setPointerCapture(event.pointerId);
     }}
     onPointerMove={moveCenter}
-    onPointerUp={() => { suppressMarkerClick.current = Boolean(dragRef.current?.moved); dragRef.current = null; window.setTimeout(() => { suppressMarkerClick.current = false; }, 0); }}
-    onPointerCancel={() => { dragRef.current = null; }}
+    onPointerUp={event => { pointers.current.delete(event.pointerId); suppressMarkerClick.current = Boolean(dragRef.current?.moved || pinch.current); pinch.current=null;dragRef.current=null;window.setTimeout(()=>{suppressMarkerClick.current=false;},100); }}
+    onPointerCancel={() => { pointers.current.clear();pinch.current=null;dragRef.current = null; }}
   >
     <div className="osm-map-tiles" aria-hidden="true">
       {tileGrid.map(tile => <img key={tile.key} src={tile.url} alt="" draggable={false} className="osm-map-tile" style={{ left: tile.left, top: tile.top }} />)}
@@ -108,14 +138,16 @@ export function OpenStreetMap({ spaces, onSelect }: { spaces: Space[]; onSelect:
     {markers.map(({ space, left, top }) => <button
       key={space.id}
       type="button"
-      className="osm-price-marker"
+      className={`osm-price-marker ${selectedId === space.id ? 'osm-marker-selected' : ''}`}
+      aria-pressed={selectedId === space.id}
       style={{ left, top }}
       aria-label={`${space.name}, ${formatMoney(space.rate.Hora)} por hora${space.isDemo ? ', ubicación y precio de muestra' : ''}`}
-      onClick={() => { if (suppressMarkerClick.current) { suppressMarkerClick.current = false; return; } onSelect(space); }}
+      onClick={() => { if (suppressMarkerClick.current) { suppressMarkerClick.current = false; return; } setSelectedId(space.id); }}
     >
       <strong>{formatMoney(space.rate.Hora)}<small>/h</small></strong>
       {space.isDemo ? <span>Muestra</span> : null}
     </button>)}
+    {selectedSpace ? <div className="osm-selection"><strong>{selectedSpace.name}</strong><span>{formatMoney(selectedSpace.rate.Hora)} / h</span><button type="button" onClick={() => onSelect(selectedSpace)}>Ver espacio →</button><button type="button" aria-label="Cerrar selección" onClick={() => setSelectedId(null)}>×</button></div> : null}
     <div className="osm-map-controls">
       <button type="button" aria-label="Acercar mapa" onClick={() => setZoom(value => Math.min(17, value + 1))}>+</button>
       <button type="button" aria-label="Alejar mapa" onClick={() => setZoom(value => Math.max(9, value - 1))}>−</button>

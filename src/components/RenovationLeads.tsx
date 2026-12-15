@@ -1,0 +1,9 @@
+import React,{useEffect,useState} from 'react';
+import {View,Text,Pressable} from 'react-native';
+import {supabase} from '../backend';
+import {palette as p} from '../theme';
+type Lead={id:string;name:string;phone:string;email:string;city:string;space_type:string;note:string;status:string};
+export function RenovationLeads(){const [rows,setRows]=useState<Lead[]>([]);const [notice,setNotice]=useState('');const [busy,setBusy]=useState(false);
+const refresh=async()=>{if(!supabase)return;setBusy(true);const {data,error}=await supabase.from('renovation_leads').select('id,name,phone,email,city,space_type,note,status').order('created_at',{ascending:false}).limit(100);if(error)setNotice('No se pudieron cargar las solicitudes.');else{setRows(data??[]);setNotice('');}setBusy(false);};useEffect(()=>{void refresh();},[]);
+return <View><Text style={{fontSize:22,fontWeight:'800',color:p.plum}}>Remodelaciones</Text><Pressable disabled={busy} onPress={()=>void refresh()}><Text style={{padding:16,color:p.action}}>Actualizar solicitudes</Text></Pressable>{notice?<Text accessibilityRole="alert">{notice}</Text>:null}{!rows.length&&!busy?<Text>Aún no hay solicitudes.</Text>:null}{rows.map(row=><View key={row.id} style={{padding:18,borderRadius:18,backgroundColor:p.white,marginBottom:12}}><Text style={{fontWeight:'800',color:p.plum}}>{row.name} · {row.status}</Text><Text selectable>{row.phone} · {row.email}</Text><Text>{row.city} · {row.space_type}</Text><Text>{row.note}</Text><View style={{flexDirection:'row',gap:12,flexWrap:'wrap',marginTop:12}}>{['nuevo','contactado','cerrado'].map(status=><Pressable key={status} disabled={busy} onPress={async()=>{if(!supabase)return;setBusy(true);const {error}=await supabase.from('renovation_leads').update({status}).eq('id',row.id);if(error){setNotice('No se pudo guardar el estado.');setBusy(false);}else await refresh();}}><Text style={{color:p.action,padding:8}}>{status}</Text></Pressable>)}</View></View>)}</View>;
+}

@@ -17,9 +17,9 @@
 
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@color/oficia_coral</item>
-        <item name="windowSplashScreenBackground">@color/oficia_coral</item>
-        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="android:background">@color/oficia_launch_cream</item>
+        <item name="windowSplashScreenBackground">@color/oficia_launch_cream</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/oficia_splash_vector</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>

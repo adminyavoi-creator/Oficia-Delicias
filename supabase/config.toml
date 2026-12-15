@@ -1,0 +1,3 @@
+[functions.oficia-payments]
+# Callback and signed webhook are public; private actions verify a user JWT with getUser.
+verify_jwt = false

@@ -1,0 +1,3 @@
+<es-419>
+Nueva portada web de Oficia, con acceso a la aplicación, privacidad, condiciones y contacto. Mejoras en los enlaces de acceso, recuperación de contraseña y notificaciones. Incluye el video de apertura y los paneles de ingresos de dueños y Administración. Mercado Pago continúa en pruebas, con cobros desactivados.
+</es-419>

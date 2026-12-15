@@ -1,0 +1,58 @@
+{
+  "tool": "image_gen built-in",
+  "date": "2026-11-21",
+  "usage": "Imágenes ilustrativas de espacios de muestra; no documentan inmuebles reales",
+  "promptTemplate": "Fotografía arquitectónica fotorrealista horizontal 3:2. Interior del tipo indicado. Diseño profesional sencillo de una localidad de Chihuahua México, luz natural, madera clara, blanco y detalles coral discretos. Plano amplio a altura de ojos. Sin personas, logos, texto ni collage.",
+  "subjects": [
+    {
+      "kind": "medico",
+      "subject": "consultorio médico con camilla, escritorio, lavamanos y gabinete médico",
+      "asset": "public/spaces/medico.webp"
+    },
+    {
+      "kind": "nutricion",
+      "subject": "consultorio de nutrición con escritorio, báscula profesional y cinta antropométrica",
+      "asset": "public/spaces/nutricion.webp"
+    },
+    {
+      "kind": "reunion",
+      "subject": "sala de estar con sofás cómodos y mesa de reunión informal",
+      "asset": "public/spaces/reunion.webp"
+    },
+    {
+      "kind": "aula",
+      "subject": "aula pequeña con pizarrón blanco grande, mesas y doce sillas",
+      "asset": "public/spaces/aula.webp"
+    },
+    {
+      "kind": "belleza",
+      "subject": "salón de belleza privado con espejos, sillón profesional y lavacabezas",
+      "asset": "public/spaces/belleza.webp"
+    },
+    {
+      "kind": "estudio",
+      "subject": "estudio creativo fotográfico con fondo neutro, luces y mesa de trabajo",
+      "asset": "public/spaces/estudio.webp"
+    },
+    {
+      "kind": "terapia",
+      "subject": "consultorio de psicoterapia con dos sillones frente a frente y luz suave",
+      "asset": "public/spaces/terapia.webp"
+    },
+    {
+      "kind": "taller",
+      "subject": "sala de capacitación para diez personas con mesas, proyector y pizarrón",
+      "asset": "public/spaces/taller.webp"
+    },
+    {
+      "kind": "oficina",
+      "subject": "oficina privada para un equipo de seis personas con escritorios y monitores",
+      "asset": "public/spaces/oficina.webp"
+    },
+    {
+      "kind": "cowork",
+      "subject": "coworking con mesa comunitaria, laptops cerradas y ocho puestos",
+      "asset": "public/spaces/cowork.webp"
+    }
+  ]
+}

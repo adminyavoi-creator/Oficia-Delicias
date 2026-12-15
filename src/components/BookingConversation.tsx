@@ -32,9 +32,9 @@ export function BookingConversation({ bookingId, userId, ownerMode = false, focu
     if (!expanded || !supabase) return;
     let active = true;
     void refreshMessages();
-    if (ownerMode) {
-      void supabase.rpc('booking_customer_contact', { p_booking_id: bookingId }).then(({ data, error }) => {
-        if (active && !error && data) setContact(data as Contact);
+    {
+      void supabase.rpc(ownerMode ? 'booking_customer_contact' : 'booking_host_contact', { p_booking_id: bookingId }).then(({ data, error }) => {
+        if (active && !error && data) setContact((Array.isArray(data) ? data[0] : data) as Contact);
       });
     }
     const channel = supabase.channel(`oficia-booking-chat-${bookingId}`)
@@ -55,10 +55,10 @@ export function BookingConversation({ bookingId, userId, ownerMode = false, focu
 
   return <View style={styles.shell}>
     <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => setExpanded(value => !value)} style={styles.toggle}>
-      <Icon name="users" size={17} color={palette.action} /><Text style={styles.toggleText}>{expanded ? 'Cerrar conversación' : 'Abrir chat'}</Text><Icon name="chevron" size={16} color={palette.action} />
+      <Icon name="users" size={17} color={palette.action} /><Text style={styles.toggleText}>{expanded ? 'Cerrar conversación' : ownerMode ? 'Chat con el cliente' : 'Chat con el dueño'}</Text><Icon name="chevron" size={16} color={palette.action} />
     </Pressable>
     {expanded ? <View style={styles.panel}>
-      {ownerMode && contact ? <View style={styles.contact}>
+      {contact ? <View style={styles.contact}>
         {contact.avatar_url ? <Image source={{ uri: contact.avatar_url }} accessibilityLabel={`Foto de ${contact.display_name}`} style={styles.avatar} /> : <View style={styles.avatarFallback}><Icon name="user" size={18} color={palette.action} /></View>}
         <View style={styles.contactCopy}><Text style={styles.contactTitle}>{contact.display_name}</Text>{contact.email ? <Text selectable style={styles.meta}>{contact.email}</Text> : null}{contact.phone ? <Text selectable style={styles.meta}>{contact.phone}</Text> : null}</View>
       </View> : ownerMode ? <Text style={styles.meta}>Los datos del cliente se habilitan al autorizar la renta.</Text> : <Text style={styles.meta}>Conversación privada con el dueño del espacio.</Text>}

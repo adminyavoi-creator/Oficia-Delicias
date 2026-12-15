@@ -10,8 +10,8 @@ if (firebaseConfig?.apiKey && firebaseConfig?.appId) {
     const title = payload.notification?.title ?? 'Oficia';
     return self.registration.showNotification(title, {
       body: payload.notification?.body ?? 'Tienes una actualización.',
-      icon: '/pwa-192x192.png',
-      badge: '/pwa-192x192.png',
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
       tag: data.bookingId ? `oficia-${data.bookingId}` : `oficia-${Date.now()}`,
       data,
     });
@@ -20,7 +20,7 @@ if (firebaseConfig?.apiKey && firebaseConfig?.appId) {
   self.addEventListener('notificationclick', event => {
     event.notification.close();
     const data = event.notification.data ?? {};
-    const target = new URL('/', self.location.origin);
+    const target = new URL('/app/', self.location.origin);
     target.searchParams.set('oficia_screen', String(data.screen ?? 'home'));
     if (data.bookingId) target.searchParams.set('oficia_bookingId', String(data.bookingId));
     if (data.spaceId) target.searchParams.set('oficia_spaceId', String(data.spaceId));
@@ -44,6 +44,12 @@ self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
 
+function cacheResponse(event, key, response) {
+  if (!response.ok) return;
+  // Clone before returning the response: the browser may consume it immediately.
+  const copy = response.clone();
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(key, copy)).catch(() => {}));
+}
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
@@ -51,13 +57,13 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
   if (request.mode === 'navigate') {
     event.respondWith(fetch(request).then(response => {
-      if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put('/', response.clone()));
+      cacheResponse(event, url.pathname, response);
       return response;
-    }).catch(async () => (await caches.match(request)) || (await caches.match('/'))));
+    }).catch(async () => (await caches.match(url.pathname)) || (await caches.match(url.pathname.startsWith('/app') || url.pathname.startsWith('/admin') ? '/app/index.html' : '/landing.html'))));
     return;
   }
   event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
-    if (response.ok && url.pathname.startsWith('/assets/')) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
+    if (url.pathname.startsWith('/assets/')) cacheResponse(event, request, response);
     return response;
   })));
 });

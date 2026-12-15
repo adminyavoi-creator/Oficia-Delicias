@@ -1,3 +1,6 @@
+import { PaymentDashboard } from './PaymentDashboard';
+import { ElectronicPayment } from './ElectronicPayment';
+import { RenovationLeads } from './RenovationLeads';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { supabase } from '../backend';
@@ -8,10 +11,11 @@ import { OperationsReviews } from './OperationsReviews';
 import { OperationsNotifications } from './OperationsNotifications';
 import { OperationsBankSettings } from './OperationsBankSettings';
 
-type Section = 'Resumen' | 'Solicitudes' | 'Movimientos' | 'Espacios' | 'Opiniones' | 'Avisos' | 'Datos de pago';
+type Section = 'Finanzas' | 'Resumen' | 'Solicitudes' | 'Movimientos' | 'Espacios' | 'Opiniones' | 'Avisos' | 'Datos de pago' | 'Remodelaciones';
 type Direction = 'cobro_cliente' | 'pago_anfitrion' | 'reembolso_cliente';
 type SpaceRef = { name: string; area: string; is_demo: boolean; host_id: string };
 type OpsBooking = {
+  payment_provider: string;
   id: string; client_id: string; space_id: string; local_date: string; local_time: string; unit: string;
   quantity: number; total_cents: number; operations_fee_cents: number; operations_fee_vat_estimate_cents: number;
   owner_balance_estimate_cents: number; status: string; payment_status: string; agreement_closed_at: string | null; completed_at: string | null; created_at: string; spaces: SpaceRef | null;
@@ -21,7 +25,7 @@ type FinancialEvent = {
   external_reference: string; event_date: string; note: string; created_at: string;
 };
 type EntryForm = { bookingId: string; direction: Direction; amount: string; method: 'transferencia' | 'efectivo' | 'otro'; reference: string; eventDate: string; note: string };
-const sections: Section[] = ['Resumen', 'Solicitudes', 'Movimientos', 'Espacios', 'Opiniones', 'Avisos', 'Datos de pago'];
+const sections: Section[] = ['Resumen', 'Finanzas', 'Solicitudes', 'Movimientos', 'Espacios', 'Opiniones', 'Avisos', 'Datos de pago', 'Remodelaciones'];
 const localDate = () => {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -57,7 +61,7 @@ export function OperationsCenter({
     if (!supabase || !isOperations) { setLoading(false); return; }
     setLoading(true);
     const result = await supabase.from('bookings')
-      .select('id,client_id,space_id,local_date,local_time,unit,quantity,total_cents,operations_fee_cents,operations_fee_vat_estimate_cents,owner_balance_estimate_cents,status,payment_status,agreement_closed_at,completed_at,created_at,spaces!inner(name,area,is_demo,host_id)')
+      .select('payment_provider,id,client_id,space_id,local_date,local_time,unit,quantity,total_cents,operations_fee_cents,operations_fee_vat_estimate_cents,owner_balance_estimate_cents,status,payment_status,agreement_closed_at,completed_at,created_at,spaces!inner(name,area,is_demo,host_id)')
       .order('created_at', { ascending: false }).limit(200);
     if (result.error) {
       setNotice('No se pudieron cargar las solicitudes. Actualiza para volver a intentar.');
@@ -155,10 +159,10 @@ export function OperationsCenter({
 
   return <View style={styles.page}>
     <View style={styles.header}>
-      <View style={styles.headerText}><Text style={styles.eyebrow}>OFICIA · ADMINISTRACIÓN</Text><Text style={styles.title}>Centro de Operaciones</Text><Text style={styles.copy}>Espacios, solicitudes y movimientos externos.</Text></View>
+      <View style={styles.headerText}><Text style={styles.eyebrow}>OFICIA · ADMINISTRACIÓN</Text><Text style={styles.title}>Centro de Operaciones</Text><Text style={styles.copy}>Espacios, reservas y seguimiento de pagos.</Text></View>
       <Pressable accessibilityRole="button" onPress={onChangeToOwner} style={styles.switchButton}><Text style={styles.switchText}>Cambiar a dueño</Text></Pressable>
     </View>
-    <View style={styles.noticeBox}><Text style={styles.noticeTitle}>Transferencias fuera de Oficia</Text><Text style={styles.noticeCopy}>La app no cobra ni transfiere. Aquí verificas comprobantes, registras el pago externo y autorizas cada renta.</Text></View>
+    <View style={styles.noticeBox}><Text style={styles.noticeTitle}>Pagos electrónicos e historial</Text><Text style={styles.noticeCopy}>Mercado Pago está en validación. Los cobros electrónicos permanecen desactivados. Consulta sus registros en Finanzas y el historial externo en Movimientos.</Text></View>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
       {sections.map(item => <Pressable key={item} accessibilityRole="tab" accessibilityState={{ selected: section === item }} onPress={() => setSection(item)} style={[styles.tab, section === item && styles.tabSelected]}><Text style={[styles.tabText, section === item && styles.tabTextSelected]}>{item}</Text></Pressable>)}
     </ScrollView>
@@ -177,8 +181,9 @@ export function OperationsCenter({
         <View style={styles.card}><Text style={styles.cardTitle}>Balance de bitácora</Text><LedgerLine label="Cobros de clientes" value={formatMoney(totals.collected / 100)} /><LedgerLine label="Reembolsos registrados" value={formatMoney(totals.refunds / 100)} /><LedgerLine label="Pagos a dueños" value={formatMoney(totals.payouts / 100)} /><Text style={styles.fine}>Importes de operaciones externas registradas; no son movimientos procesados por Oficia.</Text></View>
         <Pressable accessibilityRole="button" disabled={loading} onPress={() => void refresh()} style={styles.refresh}><Text style={styles.refreshText}>Actualizar centro</Text></Pressable>
       </>}
+      {section === 'Finanzas' && <PaymentDashboard operations />}
       {section === 'Solicitudes' && <>
-        <Text style={styles.sectionTitle}>Solicitudes de renta</Text><Text style={styles.copy}>Revisa el comprobante, conversa con el cliente y autoriza solo después de cerrar el acuerdo.</Text>
+        <Text style={styles.sectionTitle}>Solicitudes de renta</Text><Text style={styles.copy}>Consulta el pago y la conversación. Las reservas electrónicas se confirman al acreditarse el pago.</Text>
         {realBookings.length ? realBookings.map(booking => <BookingCard key={booking.id} booking={booking} sums={totalsFor(booking.id)} events={eventsByBooking.get(booking.id) ?? []} entry={entry?.bookingId === booking.id ? entry : null} busy={busy} reason={reasons[booking.id] ?? ''} onReason={value => setReasons(current => ({ ...current, [booking.id]: value }))} onOpenWorkflow={() => onOpenWorkflow(booking.id)} onStartEntry={direction => startEntry(booking, direction)} onEntryChange={setEntry} onSaveEntry={() => void saveEntry()} onCancelEntry={() => setEntry(null)} onDecide={decision => void decide(booking, decision)} />) : <Empty text="Las solicitudes de espacios reales aparecerán aquí." />}
       </>}
       {section === 'Movimientos' && <>
@@ -191,6 +196,7 @@ export function OperationsCenter({
       {section === 'Espacios' && <OperationsDraftReview drafts={drafts} busy={draftBusy} onReview={onReviewDraft} />}
       {section === 'Opiniones' && <OperationsReviews />}
       {section === 'Avisos' && <OperationsNotifications userId={userId} />}
+      {section === 'Remodelaciones' && <RenovationLeads />}
       {section === 'Datos de pago' && <OperationsBankSettings isOperations={isOperations} />}
     </>}
   </View>;
@@ -201,6 +207,7 @@ function BookingCard({ booking, sums, events, entry, busy, reason, onReason, onO
   onReason: (value: string) => void; onOpenWorkflow: () => void; onStartEntry: (direction: Direction) => void; onEntryChange: (value: EntryForm | null) => void;
   onSaveEntry: () => void; onCancelEntry: () => void; onDecide: (decision: 'confirmar' | 'rechazar') => void;
 }) {
+  if (booking.payment_provider === 'mercado_pago') return <View style={styles.bookingCard}><Text style={styles.bookingTitle}>{booking.spaces?.name ?? 'Espacio'}</Text><Text style={styles.copy}>{dateLabel(booking.local_date)} · {booking.local_time.slice(0,5)}</Text><ElectronicPayment bookingId={booking.id} customer={false} /><Text style={styles.fine}>La acreditación y el reparto se verifican con Mercado Pago. Los reembolsos y contracargos requieren seguimiento en el proveedor.</Text><Pressable accessibilityRole="button" onPress={onOpenWorkflow} style={styles.secondary}><Text style={styles.secondaryText}>Ver seguimiento y conversar</Text></Pressable></View>;
   const collectDue = Math.max(booking.total_cents - sums.collected, 0);
   const ownerDue = Math.max(booking.owner_balance_estimate_cents - sums.paidOwner, 0);
   const refundable = Math.max(sums.collected, 0);

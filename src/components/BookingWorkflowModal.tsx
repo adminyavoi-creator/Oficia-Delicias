@@ -1,3 +1,4 @@
+import { ElectronicPayment } from './ElectronicPayment';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { supabase } from '../backend';
@@ -13,12 +14,13 @@ type Message = { id: string; sender_id: string; body: string; created_at: string
 type BookingRow = {
   id: string; client_id: string; space_id: string; local_date: string; local_time: string; unit: string;
   quantity: number; total_cents: number; transfer_reference: string; status: string; payment_status: string;
-  payment_review_note: string | null; agreement_closed_at: string | null; spaces: { name: string; area: string; host_id: string; is_demo: boolean } | null;
+  payment_provider: 'legacy' | 'mercado_pago'; payment_review_note: string | null; agreement_closed_at: string | null; spaces: { name: string; area: string; host_id: string; is_demo: boolean } | null;
 };
 
 export function BookingWorkflowModal({ visible, bookingId, userId, mode, onClose, onChanged }: {
   visible: boolean; bookingId: string; userId: string; mode: Mode; onClose: () => void; onChanged?: () => void;
 }) {
+  const [electronic, setElectronic] = useState(false);
   const [booking, setBooking] = useState<BookingRow | null>(null);
   const [contact, setContact] = useState<Contact | null>(null);
   const [instructions, setInstructions] = useState<Instructions | null>(null);
@@ -35,7 +37,7 @@ export function BookingWorkflowModal({ visible, bookingId, userId, mode, onClose
     const client = supabase;
     setLoading(true);
     const bookingResult = await client.from('bookings')
-      .select('id,client_id,space_id,local_date,local_time,unit,quantity,total_cents,transfer_reference,status,payment_status,payment_review_note,agreement_closed_at,spaces!inner(name,area,host_id,is_demo)')
+      .select('id,client_id,space_id,local_date,local_time,unit,quantity,total_cents,transfer_reference,status,payment_status,payment_provider,payment_review_note,agreement_closed_at,spaces!inner(name,area,host_id,is_demo)')
       .eq('id', bookingId).maybeSingle();
     if (bookingResult.error || !bookingResult.data) {
       setNotice('No se pudo cargar esta solicitud. Actualiza e inténtalo de nuevo.');
@@ -44,11 +46,12 @@ export function BookingWorkflowModal({ visible, bookingId, userId, mode, onClose
     }
     const row = bookingResult.data as unknown as BookingRow;
     setBooking(row);
+    setElectronic(row.payment_provider === 'mercado_pago');
     const messageResult = await client.from('booking_messages')
       .select('id,sender_id,body,created_at').eq('booking_id', bookingId)
       .order('created_at', { ascending: true }).limit(200);
     if (!messageResult.error) setMessages((messageResult.data ?? []) as Message[]);
-    if (mode === 'operations') {
+    if (mode === 'operations' && row.payment_provider !== 'mercado_pago') {
       const [contactResult, proofResult] = await Promise.all([
         client.rpc('booking_customer_contact', { p_booking_id: bookingId }),
         client.from('booking_payment_proofs').select('id,object_path,file_name,mime_type,size_bytes,created_at')
@@ -63,7 +66,7 @@ export function BookingWorkflowModal({ visible, bookingId, userId, mode, onClose
         }));
         setProofs(signed);
       }
-    } else if (row.status === 'pendiente' || row.status === 'aceptada_anfitrion') {
+    } else if (row.payment_provider !== 'mercado_pago' && (row.status === 'pendiente' || row.status === 'aceptada_anfitrion')) {
       const result = await client.rpc('booking_payment_instructions', { p_booking_id: bookingId });
       if (!result.error && result.data?.length) setInstructions(result.data[0] as Instructions);
       else setInstructions(null);
@@ -218,14 +221,14 @@ export function BookingWorkflowModal({ visible, bookingId, userId, mode, onClose
           <Row label="Importe" value={formatMoney(booking.total_cents / 100)} strong />
           <Row label="Referencia" value={booking.transfer_reference} />
         </View>
-        {mode === 'customer' && booking.status !== 'confirmada' && booking.status !== 'rechazada' && booking.status !== 'cancelada' ? <View style={styles.paymentCard}>
+        {!electronic && mode === 'customer' && booking.status !== 'confirmada' && booking.status !== 'rechazada' && booking.status !== 'cancelada' ? <View style={styles.paymentCard}>
           <Text style={styles.sectionTitle}>Datos para transferencia</Text>
           {configured ? <>
             <Row label="Banco" value={instructions?.bank_name ?? ''} />
             <Row label="Beneficiario" value={instructions?.beneficiary ?? ''} />
             <Row label="CLABE" value={instructions?.clabe ?? ''} selectable />
             <Text selectable style={styles.instructions}>{instructions?.instructions}</Text>
-            <Text style={styles.helper}>Incluye la referencia {booking.transfer_reference} en el concepto. Oficia no recibe ni procesa el pago.</Text>
+            <Text style={styles.helper}>Transfiere el importe exacto indicado al banco y beneficiario de esta solicitud. Incluye {booking.transfer_reference} en el concepto y adjunta el comprobante aquí. Operaciones revisará la recepción y autorizará la renta; enviar un comprobante no confirma el espacio.</Text>
           </> : <Text style={styles.helper}>Operaciones aún está configurando los datos bancarios. Puedes escribir por aquí; no transfieras hasta verlos en tu solicitud.</Text>}
           {booking.payment_status === 'reportado' ? <Text style={styles.progress}>Comprobante enviado. Operaciones revisará el pago.</Text> : null}
           {booking.payment_status === 'rechazado' && booking.payment_review_note ? <Text style={styles.helper}>Operaciones solicita corregirlo: {booking.payment_review_note}</Text> : null}
@@ -233,7 +236,7 @@ export function BookingWorkflowModal({ visible, bookingId, userId, mode, onClose
           {(booking.payment_status === 'pendiente' || booking.payment_status === 'rechazado') && configured ? <Pressable accessibilityRole="button" disabled={busy} onPress={pickProof} style={[styles.primary, busy && styles.disabled]}><Icon name="ticket" size={17} color={palette.white} /><Text style={styles.primaryText}>Cargar comprobante</Text></Pressable> : null}
           <Text style={styles.helper}>La solicitud aparta este horario hasta por 24 horas. Después de enviar el comprobante, Operaciones te dará seguimiento.</Text>
         </View> : null}
-        {mode === 'operations' ? <View style={styles.paymentCard}>
+        {!electronic && mode === 'operations' ? <View style={styles.paymentCard}>
           <Text style={styles.sectionTitle}>Comprobante de pago</Text>
           {proofs.length ? proofs.map(proof => <Pressable key={proof.id} accessibilityRole="link" disabled={!proof.url} onPress={() => { if (proof.url) void Linking.openURL(proof.url); }} style={styles.proofRow}><Icon name="ticket" size={17} color={palette.action} /><View style={styles.flex}><Text style={styles.proofName}>{proof.file_name}</Text><Text style={styles.meta}>{proof.mime_type} · {(proof.size_bytes / 1024 / 1024).toFixed(2)} MB</Text></View><Icon name="arrow" size={15} color={palette.action} /></Pressable>) : <Text style={styles.helper}>El cliente aún no carga su comprobante.</Text>}
           {booking.payment_status === 'reportado' ? <>
@@ -245,6 +248,7 @@ export function BookingWorkflowModal({ visible, bookingId, userId, mode, onClose
           {booking.payment_status === 'verificado' && booking.agreement_closed_at && booking.status !== 'confirmada' ? <Action label="Autorizar renta y avisar al dueño" disabled={busy} onPress={() => void authorize()} /> : null}
           {booking.agreement_closed_at ? <Text style={styles.progress}>Acuerdo cerrado por Operaciones.</Text> : null}
         </View> : null}
+        {electronic ? <ElectronicPayment bookingId={bookingId} customer={mode === 'customer'} onChanged={onChanged} /> : null}
         {booking.status === 'confirmada' ? <View style={styles.successCard}><Text style={styles.successTitle}>Renta autorizada</Text><Text style={styles.helper}>El dueño ya recibió el aviso. Coordina la entrega desde Mis reservas.</Text></View> : null}
         <View style={styles.chatCard}>
           <Text style={styles.sectionTitle}>{mode === 'operations' ? 'Conversación con el cliente' : 'Habla con Operaciones'}</Text>

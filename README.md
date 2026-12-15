@@ -2,6 +2,10 @@
 
 Aplicación para descubrir y solicitar espacios de trabajo en Delicias, Chihuahua. La PWA y la aplicación Android comparten la misma interfaz React, el mismo proyecto Supabase y el dominio de Vercel.
 
+## Continuar el proyecto
+
+Leer primero [CONTEXTO_PARA_CONTINUAR.md](CONTEXTO_PARA_CONTINUAR.md): arquitectura, últimas implementaciones, estado real de pagos, versiones y pendientes priorizados para continuar con otra IA.
+
 ## Tecnologías
 
 - Vite 8 y React 19 para la interfaz.
@@ -36,8 +40,8 @@ En web, Supabase Auth inicia el flujo OAuth; en Android, el plugin nativo de Ofi
 
 ## PWA y Vercel
 
-Vercel ejecuta `npm ci` y `npm run build:web`, y publica `dist`. La PWA comparte código y datos con Android; su service worker guarda la interfaz y excluye el video de fondo para reducir la caché. El video se conserva en la app web y en el paquete Android.
+Vercel ejecuta `npm ci` y `npm run build`, y publica `web-dist`. La landing abre en `/` y la aplicación en `/app/`. Capacitor empaqueta `dist`; `scripts/package-web.mjs` prepara por separado el sitio web. La PWA comparte código y datos con Android; su service worker guarda la interfaz y excluye el video de fondo para reducir la caché. El video se conserva en la app web y en el paquete Android.
 
 ## Datos de demostración
 
-Los espacios, fotografías, ubicaciones, tarifas y reseñas de muestra no representan inventario real. La solicitud no confirma disponibilidad ni realiza un cobro. Consulta [PLAN_DE_DESARROLLO.md](PLAN_DE_DESARROLLO.md) para el avance y [ARQUITECTURA_BACKEND.md](ARQUITECTURA_BACKEND.md) para las reglas de datos y permisos.
+Los espacios, fotografías, ubicaciones, tarifas y reseñas de muestra no representan inventario real. La solicitud y los tickets del flujo manual histórico no prueban un pago. El nuevo Checkout Pro de Mercado Pago está desarrollado, pero el pago externo y el Split siguen pendientes de validación; no se deben anunciar como cobros reales habilitados. Consulta [PLAN_DE_DESARROLLO.md](PLAN_DE_DESARROLLO.md) para el avance y [ARQUITECTURA_BACKEND.md](ARQUITECTURA_BACKEND.md) para las reglas de datos y permisos.

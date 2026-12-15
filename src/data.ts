@@ -44,7 +44,7 @@ export type Booking = {
   unit: Unit;
   quantity: number;
   total: number;
-  status: 'Solicitud enviada' | 'Aceptada por el anfitrión' | 'Confirmada' | 'Rechazada';
+  status: 'Solicitud enviada' | 'Aceptada por el anfitrión' | 'Confirmada' | 'Rechazada' | 'Cancelada';
   transferReference?: string;
   payerReference?: string | null;
   paymentStatus?: TransferStatus;
@@ -103,6 +103,39 @@ export const spaces: Space[] = [
     privacy: 'Espacio cerrado y de uso exclusivo durante tu reserva.', isDemo: true, latitude: 28.2771, longitude: -105.4810,
   },
 ];
+
+// Nuevas tipologías de muestra; nunca representan oferta verificada.
+spaces.push(
+{"id": "consultorio-medico", "name": "Consultorio médico equipado", "area": "Delicias, Chihuahua", "category": "Oficina privada", "capacity": 3, "rate": {"Hora": 250, "Día": 1750, "Semana": 7500}, "rating": "Nuevo", "reviewCount": 0, "image": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1100&q=85", "gallery": ["https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1100&q=85"], "amenities": ["Camilla", "Escritorio", "Lavamanos", "Internet rápido"], "description": "Espacio privado de muestra para consulta; equipamiento y autorizaciones sanitarias sujetos a verificación.", "privacy": "Uso exclusivo durante la estancia.", "isDemo": true},
+{"id": "consultorio-nutricion", "name": "Consultorio de nutrición", "area": "Meoqui, Chihuahua", "category": "Oficina privada", "capacity": 3, "rate": {"Hora": 180, "Día": 1260, "Semana": 5400}, "rating": "Nuevo", "reviewCount": 0, "image": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1100&q=85", "gallery": ["https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1100&q=85"], "amenities": ["Báscula", "Escritorio", "Internet rápido"], "description": "Consultorio de muestra para entrevistas y valoración nutricional.", "privacy": "Uso exclusivo durante la estancia.", "isDemo": true},
+{"id": "sala-estar", "name": "Sala de estar para reuniones", "area": "Rosales, Chihuahua", "category": "Sala de juntas", "capacity": 6, "rate": {"Hora": 200, "Día": 1400, "Semana": 6000}, "rating": "Nuevo", "reviewCount": 0, "image": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1100&q=85", "gallery": ["https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1100&q=85"], "amenities": ["Sofás", "Internet rápido", "Café"], "description": "Sala de muestra para reuniones informales en un ambiente cómodo.", "privacy": "Uso exclusivo durante la estancia.", "isDemo": true},
+{"id": "aula-pizarron", "name": "Aula con pizarrón", "area": "Meoqui, Chihuahua", "category": "Sala de juntas", "capacity": 12, "rate": {"Hora": 240, "Día": 1680, "Semana": 7200}, "rating": "Nuevo", "reviewCount": 0, "image": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1100&q=85", "gallery": ["https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1100&q=85"], "amenities": ["Pizarrón", "Proyector", "Internet rápido"], "description": "Aula de muestra para clases, asesorías y talleres.", "privacy": "Uso exclusivo durante la estancia.", "isDemo": true},
+{"id": "salon-belleza", "name": "Espacio para salón de belleza", "area": "Rosales, Chihuahua", "category": "Oficina privada", "capacity": 4, "rate": {"Hora": 220, "Día": 1540, "Semana": 6600}, "rating": "Nuevo", "reviewCount": 0, "image": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1100&q=85", "gallery": ["https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1100&q=85"], "amenities": ["Espejos", "Sillón", "Lavacabezas", "Climatización"], "description": "Espacio de muestra para profesionales de belleza; servicios y condiciones sujetos a verificación.", "privacy": "Uso exclusivo durante la estancia.", "isDemo": true},
+);
+
+// Illustrations and approximate coordinates belong only to sample inventory.
+const sampleKinds: Record<string, string> = { 'consultorio-medico': 'medico', 'consultorio-nutricion': 'nutricion', 'sala-estar': 'reunion', 'aula-pizarron': 'aula', 'salon-belleza': 'belleza' };
+const additionalSamples = [
+  ['estudio-creativo', 'Estudio creativo', 'Delicias', 'estudio', 4, 210],
+  ['consulta-terapia', 'Consultorio de terapia', 'Meoqui', 'terapia', 3, 200],
+  ['taller-formacion', 'Taller de capacitación', 'Rosales', 'taller', 10, 260],
+  ['oficina-equipo', 'Oficina para equipos', 'Meoqui', 'oficina', 6, 230],
+  ['cowork-regional', 'Coworking regional', 'Rosales', 'cowork', 8, 95],
+] as const;
+for (const [id, name, city, kind, capacity, rate] of additionalSamples) {
+  sampleKinds[id] = kind;
+  spaces.push({ id, name, area: `${city}, Chihuahua`, category: kind === 'cowork' ? 'Coworking' : kind === 'taller' ? 'Sala de juntas' : 'Oficina privada', capacity,
+    rate: { Hora: rate, Día: rate * 7, Semana: rate * 30 }, rating: 'Nuevo', reviewCount: 0,
+    image: `/spaces/${kind}.webp`, gallery: [`/spaces/${kind}.webp`], amenities: ['Internet rápido', 'Climatización'],
+    description: 'Espacio de muestra para explorar esta modalidad de trabajo.', privacy: 'Uso según condiciones de la ficha.', isDemo: true });
+}
+spaces.forEach((space, index) => {
+  const kind = sampleKinds[space.id];
+  if (!kind || !space.isDemo) return;
+  space.image = `/spaces/${kind}.webp`; space.gallery = [space.image];
+  const center = space.area.includes('Meoqui') ? [28.267, -105.480] : space.area.includes('Rosales') ? [28.187, -105.555] : [28.193, -105.471];
+  space.latitude = center[0] + (index % 3) * .003; space.longitude = center[1] + (index % 4) * .003;
+});
 
 export const categories: { label: Category; icon: 'grid' | 'briefcase' | 'users' | 'cowork' }[] = [
   { label: 'Todos', icon: 'grid' },

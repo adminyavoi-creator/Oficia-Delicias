@@ -1,0 +1,3 @@
+<es-419>
+Mejoramos el inicio de Oficia: reproducción automática del video, sin controles ni avisos intermedios, y transición directa a la aplicación al finalizar. Optimizamos la carga del fondo de acceso.
+</es-419>
