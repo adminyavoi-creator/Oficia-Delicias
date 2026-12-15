@@ -4,7 +4,7 @@
 - [x] Añadido CONTEXTO_PARA_CONTINUAR.md con arquitectura, rutas, flujos, pagos, límites de validación, versiones y prioridades; README enlaza el contexto y corrige instrucciones de build web.
 - [x] Código React/Capacitor, recursos de marca/inicio, pagos y migraciones sincronizados; excluidos secretos, llaves de firma, binarios AAB/APK e informe operativo privado.
 - [x] 55 pruebas, TypeScript y build web aprobados. Advertencia de bundle >500 kB documentada. No se reconstruyó Android ni se declararon cobros productivos habilitados.
-- [ ] Confirmar commit publicado y lectura del contexto desde GitHub al terminar la sincronización.
+- [x] Publicado y verificado en main el commit c53ff81b407d2351fbdba6263a99a3ec9396457a; CONTEXTO_PARA_CONTINUAR.md accesible desde GitHub. 138 archivos sincronizados; árbol remoto coincide con el índice local.
 
 ## Identidades de Operaciones, cliente y MP · 6 diciembre 2026
 
